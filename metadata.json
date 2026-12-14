@@ -1,0 +1,6 @@
+{
+  "name": "Polaris TV",
+  "description": "Premium Android TV Home Launcher with customizable wallpapers, remote-first D-pad navigation, favorite apps, and Apple TV / Google TV inspired interface.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

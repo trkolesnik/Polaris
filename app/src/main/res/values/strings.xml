@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Polaris TV</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_apps">Приложения</string>
+    <string name="nav_wallpapers">Обои</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="hero_open_now">Открыть сейчас</string>
+    <string name="hero_next_banner">Следующий анонс</string>
+    <string name="action_add_favorite">В избранное</string>
+    <string name="action_remove_favorite">Убрать из избранного</string>
+    <string name="action_reorder">Изменить порядок</string>
+    <string name="action_done_reorder">Готово</string>
+    <string name="action_all_apps">Все приложения</string>
+    <string name="section_favorites">Избранные приложения</string>
+    <string name="section_recent">Недавно запущенные</string>
+    <string name="section_media">Медиа и видео</string>
+    <string name="section_games">Игры</string>
+    <string name="section_tools">Инструменты и система</string>
+</resources>

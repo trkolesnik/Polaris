@@ -3,7 +3,7 @@ package com.example.ui.components
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
-import androidx.compose.ui.input.key.nativeKeyEvent
+
 import androidx.compose.runtime.rememberCoroutineScope
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
@@ -302,9 +302,6 @@ private fun TopNavTabItem(
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    val holdScope = rememberCoroutineScope()
-    var holdJob by remember { mutableStateOf<Job?>(null) }
-    var okPressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = when {
             animationLevel == AnimationLevel.NONE -> 1f
@@ -444,6 +441,9 @@ fun TvAppTileCard(
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
+    val holdScope = rememberCoroutineScope()
+    var holdJob by remember { mutableStateOf<Job?>(null) }
+    var okPressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = when {
             animationLevel == AnimationLevel.NONE -> 1f
@@ -497,7 +497,7 @@ fun TvAppTileCard(
                     if (isOk) {
                         // Короткое нажатие открывает, удержание 3 секунды вызывает меню
                         if (keyEvent.type == KeyEventType.KeyDown) {
-                            if (keyEvent.nativeKeyEvent.repeatCount == 0) {
+                            if (!okPressed) {
                                 okPressed = true
                                 holdJob?.cancel()
                                 holdJob = holdScope.launch {
@@ -671,7 +671,7 @@ fun AppContextDialog(
                     val isOk = event.key == Key.DirectionCenter ||
                         event.key == Key.Enter || event.key == Key.NumPadEnter
                     if (isOk && event.type == KeyEventType.KeyDown &&
-                        event.nativeKeyEvent.repeatCount == 0
+                        !armed
                     ) armed = true
                     isOk && !armed
                 }

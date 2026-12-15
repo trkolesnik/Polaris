@@ -96,22 +96,6 @@ fun HomeScreen(
             contentPadding = PaddingValues(bottom = 44.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            item(key = "quick_action_bar") {
-                QuickActionBar(
-                    focusedApp = focusedApp,
-                    isFavorite = isFocusedAppFavorite,
-                    isReorderMode = uiState.isReorderMode,
-                    compact = compact,
-                    animationLevel = anim,
-                    onToggleFavorite = {
-                        focusedApp?.let { onToggleFavorite(it.packageName) }
-                    },
-                    onToggleReorder = onToggleReorderMode,
-                    onOpenAllApps = { onNavigateTab(LauncherTab.APPS) },
-                    modifier = Modifier.padding(horizontal = horizontalPad)
-                )
-            }
-
             if (uiState.settings.showFavoritesRow) {
                 item(key = "row_favorites") {
                     if (uiState.favoriteApps.isNotEmpty()) {
@@ -239,85 +223,6 @@ fun HomeScreen(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun QuickActionBar(
-    focusedApp: InstalledApp?,
-    isFavorite: Boolean,
-    isReorderMode: Boolean,
-    compact: Boolean,
-    animationLevel: com.example.data.model.AnimationLevel,
-    onToggleFavorite: () -> Unit,
-    onToggleReorder: () -> Unit,
-    onOpenAllApps: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        if (!compact) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = focusedApp?.label ?: "Выберите приложение",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (focusedApp != null) {
-                    Text(
-                        text = "·  ${focusedApp.category.label}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (focusedApp != null) {
-                TvPillButton(
-                    text = if (isFavorite) "Убрать из избранного" else "В избранное",
-                    icon = if (isFavorite) Icons.Default.Star else Icons.Outlined.StarBorder,
-                    iconTint = if (isFavorite) StarGold else TextPrimary,
-                    animationLevel = animationLevel,
-                    onClick = onToggleFavorite,
-                    iconOnly = true,
-                    modifier = Modifier.testTag("quick_favorite_button")
-                )
-            }
-
-            TvPillButton(
-                text = if (isReorderMode) "Готово" else "Изменить порядок",
-                icon = if (isReorderMode) Icons.Default.Check else Icons.Default.SwapHoriz,
-                active = isReorderMode,
-                animationLevel = animationLevel,
-                onClick = onToggleReorder,
-                iconOnly = true,
-                modifier = Modifier.testTag("quick_reorder_button")
-            )
-
-            TvPillButton(
-                text = "Все приложения",
-                icon = Icons.Default.Apps,
-                iconOnly = true,
-                animationLevel = animationLevel,
-                onClick = onOpenAllApps,
-                modifier = Modifier.testTag("quick_all_apps_button")
-            )
         }
     }
 }

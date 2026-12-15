@@ -3,7 +3,7 @@ package com.example.ui.components
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
-
+import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.runtime.rememberCoroutineScope
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
@@ -33,6 +33,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Wallpaper
@@ -240,9 +242,11 @@ fun LauncherTopBar(
                         modifier = Modifier.testTag("tab_${tab.name.lowercase()}")
                     )
                 }
+                val isOnline = rememberIsOnline()
                 TopNavTabItem(
-                    label = "Настройки телевизора",
-                    icon = Icons.Default.Wifi,
+                    label = if (isOnline) "Настройки телевизора" else "Нет подключения к сети",
+                    icon = if (isOnline) Icons.Default.Wifi else Icons.Default.WifiOff,
+                    iconTint = if (isOnline) null else Color(0xFFFF4D4D),
                     selected = false,
                     animationLevel = animationLevel,
                     onClick = onOpenSystemSettings,
@@ -300,10 +304,10 @@ private fun TopNavTabItem(
     selected: Boolean,
     animationLevel: AnimationLevel,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    iconTint: Color? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
-
     val scale by animateFloatAsState(
         targetValue = when {
             animationLevel == AnimationLevel.NONE -> 1f
@@ -336,7 +340,7 @@ private fun TopNavTabItem(
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = if (selected || isFocused) TextPrimary else TextSecondary,
+            tint = iconTint ?: if (selected || isFocused) TextPrimary else TextSecondary,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.height(4.dp))
@@ -815,4 +819,34 @@ private fun ContextActionRow(
             overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+
+/** true, пока у приставки есть интернет по Wi-Fi или кабелю; обновляется сразу при изменении сети. */
+@Composable
+private fun rememberIsOnline(): Boolean {
+    val context = LocalContext.current
+    var online by remember { mutableStateOf(true) }
+    DisposableEffect(context) {
+        val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        if (cm == null) {
+            onDispose { }
+        } else {
+            fun check(): Boolean {
+                val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+                return caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+                    caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            }
+            online = runCatching { check() }.getOrDefault(true)
+            val handler = android.os.Handler(android.os.Looper.getMainLooper())
+            val callback = object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) { handler.post { online = runCatching { check() }.getOrDefault(true) } }
+                override fun onLost(network: android.net.Network) { handler.post { online = runCatching { check() }.getOrDefault(false) } }
+                override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) { handler.post { online = runCatching { check() }.getOrDefault(true) } }
+            }
+            val registered = runCatching { cm.registerDefaultNetworkCallback(callback) }.isSuccess
+            onDispose { if (registered) runCatching { cm.unregisterNetworkCallback(callback) } }
+        }
+    }
+    return online
 }

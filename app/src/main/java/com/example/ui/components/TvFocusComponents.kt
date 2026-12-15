@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Settings
@@ -302,6 +303,13 @@ private fun TopNavTabItem(
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
+<<<<<<< HEAD
+=======
+    val holdScope = rememberCoroutineScope()
+    var holdJob by remember { mutableStateOf<Job?>(null) }
+    var okPressed by remember { mutableStateOf(false) }
+    var holdFired by remember { mutableStateOf(false) }
+>>>>>>> 1471a39 (Update Polaris to v6)
     val scale by animateFloatAsState(
         targetValue = when {
             animationLevel == AnimationLevel.NONE -> 1f
@@ -489,6 +497,7 @@ fun TvAppTileCard(
                     else {
                         holdJob?.cancel()
                         okPressed = false
+                        holdFired = false
                     }
                 }
                 .onPreviewKeyEvent { keyEvent ->
@@ -497,21 +506,27 @@ fun TvAppTileCard(
                     if (isOk) {
                         // Короткое нажатие открывает, удержание 3 секунды вызывает меню
                         if (keyEvent.type == KeyEventType.KeyDown) {
+<<<<<<< HEAD
                             if (!okPressed) {
+=======
+                            // Часть пультов шлёт повторы как новые нажатия, поэтому смотрим на флаги
+                            if (!okPressed && !holdFired) {
+>>>>>>> 1471a39 (Update Polaris to v6)
                                 okPressed = true
                                 holdJob?.cancel()
                                 holdJob = holdScope.launch {
                                     delay(3000L)
                                     okPressed = false
+                                    holdFired = true
                                     onOpenMenu()
                                 }
                             }
                         } else if (keyEvent.type == KeyEventType.KeyUp) {
                             holdJob?.cancel()
-                            if (okPressed) {
-                                okPressed = false
-                                onLaunch()
-                            }
+                            val shortPress = okPressed
+                            okPressed = false
+                            holdFired = false
+                            if (shortPress) onLaunch()
                         }
                         true
                     } else if (keyEvent.type == KeyEventType.KeyDown) {
@@ -651,10 +666,13 @@ fun AppContextDialog(
     onToggleFavorite: () -> Unit,
     onMoveLeft: () -> Unit,
     onMoveRight: () -> Unit,
-    onOpenSystemInfo: () -> Unit
+    onOpenSystemInfo: () -> Unit,
+    onUninstall: () -> Unit
 ) {
     val firstFocus = remember { FocusRequester() }
     var armed by remember { mutableStateOf(false) }
+    val openedAt = remember { android.os.SystemClock.uptimeMillis() }
+    var lastOkEvent by remember { mutableStateOf(android.os.SystemClock.uptimeMillis()) }
     LaunchedEffect(app.packageName) {
         runCatching { firstFocus.requestFocus() }
     }
@@ -670,9 +688,20 @@ fun AppContextDialog(
                 .onPreviewKeyEvent { event ->
                     val isOk = event.key == Key.DirectionCenter ||
                         event.key == Key.Enter || event.key == Key.NumPadEnter
+<<<<<<< HEAD
                     if (isOk && event.type == KeyEventType.KeyDown &&
                         !armed
                     ) armed = true
+=======
+                    if (isOk) {
+                        val now = android.os.SystemClock.uptimeMillis()
+                        // Зажатая кнопка шлёт события каждые ~50–100 мс; новое нажатие после паузы
+                        if (event.type == KeyEventType.KeyDown && !armed &&
+                            now - lastOkEvent > 350 && now - openedAt > 700
+                        ) armed = true
+                        lastOkEvent = now
+                    }
+>>>>>>> 1471a39 (Update Polaris to v6)
                     isOk && !armed
                 }
         ) {
@@ -745,6 +774,16 @@ fun AppContextDialog(
                     animationLevel = animationLevel,
                     onClick = onOpenSystemInfo
                 )
+
+                if (!app.isSystemApp) {
+                    ContextActionRow(
+                        icon = Icons.Default.Delete,
+                        iconTint = Color(0xFFFF6B6B),
+                        label = "Удалить приложение",
+                        animationLevel = animationLevel,
+                        onClick = onUninstall
+                    )
+                }
             }
         }
     }

@@ -89,6 +89,54 @@ object BuiltInWallpapers {
             title = "Альпийский закат",
             subtitle = "Мягкий горизонт над горной долиной",
             drawableRes = R.drawable.img_wall_alpine_dusk
+        ),
+        BuiltInWallpaper(
+            id = "deep_space",
+            title = "Глубокий космос",
+            subtitle = "Тёмный градиент с фиолетово-синим свечением",
+            drawableRes = R.drawable.img_wall_deep_space
+        ),
+        BuiltInWallpaper(
+            id = "sunset_haze",
+            title = "Закатная дымка",
+            subtitle = "Тёплое оранжево-розовое свечение",
+            drawableRes = R.drawable.img_wall_sunset_haze
+        ),
+        BuiltInWallpaper(
+            id = "emerald_mist",
+            title = "Изумрудный туман",
+            subtitle = "Спокойные зелёные тона",
+            drawableRes = R.drawable.img_wall_emerald_mist
+        ),
+        BuiltInWallpaper(
+            id = "violet_nebula",
+            title = "Фиолетовая туманность",
+            subtitle = "Мягкое неоновое сияние",
+            drawableRes = R.drawable.img_wall_violet_nebula
+        ),
+        BuiltInWallpaper(
+            id = "ocean_depth",
+            title = "Глубина океана",
+            subtitle = "Тёмно-синие и бирюзовые оттенки",
+            drawableRes = R.drawable.img_wall_ocean_depth
+        ),
+        BuiltInWallpaper(
+            id = "crimson_night",
+            title = "Багровая ночь",
+            subtitle = "Тёмный красный с пурпурным отливом",
+            drawableRes = R.drawable.img_wall_crimson_night
+        ),
+        BuiltInWallpaper(
+            id = "graphite_glow",
+            title = "Графитовое свечение",
+            subtitle = "Нейтральный тёмный фон для любой палитры",
+            drawableRes = R.drawable.img_wall_graphite_glow
+        ),
+        BuiltInWallpaper(
+            id = "golden_dune",
+            title = "Золотые дюны",
+            subtitle = "Тёплый янтарный градиент",
+            drawableRes = R.drawable.img_wall_golden_dune
         )
     )
 

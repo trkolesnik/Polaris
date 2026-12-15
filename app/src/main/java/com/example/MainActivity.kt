@@ -279,7 +279,8 @@ fun PolarisTvApp(
                                     onRefreshWeather = viewModel::refreshWeather,
                                     onRefreshApps = viewModel::refreshInstalledApps,
                                     onOpenDefaultLauncherSettings = requestDefaultLauncher,
-                                    onResetAllSettings = viewModel::resetAllSettings
+                                    onResetAllSettings = viewModel::resetAllSettings,
+                                    onFreeMemory = viewModel::freeMemory
                                 )
                             }
                         }
@@ -305,7 +306,8 @@ fun PolarisTvApp(
                             if (isFav) viewModel.moveFavoriteApp(selectedApp.packageName, +1)
                             else viewModel.moveAppInCustomOrder(selectedApp.packageName, +1)
                         },
-                        onOpenSystemInfo = { viewModel.openSystemAppInfo(selectedApp.packageName) }
+                        onOpenSystemInfo = { viewModel.openSystemAppInfo(selectedApp.packageName) },
+                        onUninstall = { viewModel.uninstallApp(selectedApp.packageName) }
                     )
                 }
 

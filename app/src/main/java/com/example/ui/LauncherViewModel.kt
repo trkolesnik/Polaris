@@ -1,5 +1,7 @@
 package com.example.ui
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.app.Application
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
@@ -326,6 +328,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun closeContextMenu() {
         _uiState.update { it.copy(contextMenuApp = null) }
+    }
+
+    fun uninstallApp(packageName: String) {
+        if (!appsRepo.uninstallApp(packageName)) showStatus("Не удалось открыть удаление")
+        closeContextMenu()
+    }
+
+    fun freeMemory() {
+        viewModelScope.launch {
+            val freed = withContext(Dispatchers.Default) { appsRepo.freeMemory() }
+            showStatus(if (freed > 0) "Освобождено примерно $freed МБ" else "Фоновые процессы уже закрыты")
+        }
     }
 
     fun openSystemAppInfo(packageName: String) {

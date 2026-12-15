@@ -130,6 +130,29 @@ class InstalledAppsRepository(private val context: Context) {
         }
     }
 
+    fun uninstallApp(packageName: String): Boolean = try {
+        context.startActivity(
+            Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        true
+    } catch (_: Exception) {
+        // На некоторых приставках нет экрана удаления: откроем сведения, там есть кнопка «Удалить»
+        openSystemAppInfo(packageName)
+    }
+
+    /** Закрывает фоновые процессы других приложений. Возвращает, сколько МБ освободилось. */
+    fun freeMemory(): Int {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        fun available(): Long = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.availMem
+        val before = available()
+        packageManager.getInstalledApplications(0)
+            .filter { it.packageName != context.packageName }
+            .forEach { runCatching { am.killBackgroundProcesses(it.packageName) } }
+        Thread.sleep(400)
+        return ((available() - before) / (1024 * 1024)).toInt().coerceAtLeast(0)
+    }
+
     fun openSystemAppInfo(packageName: String): Boolean {
         return try {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {

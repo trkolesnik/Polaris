@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Home
@@ -96,6 +97,7 @@ fun SettingsScreen(
     onRefreshApps: () -> Unit,
     onOpenDefaultLauncherSettings: () -> Unit,
     onResetAllSettings: () -> Unit,
+    onFreeMemory: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedSection by remember { mutableStateOf(SettingsSection.WALLPAPER) }
@@ -140,6 +142,7 @@ fun SettingsScreen(
                             onRefreshWeather = onRefreshWeather,
                             onRefreshApps = onRefreshApps,
                             onOpenDefaultLauncherSettings = onOpenDefaultLauncherSettings,
+                            onFreeMemory = onFreeMemory,
                             onResetAllSettings = {
                                 confirmReset = false
                                 onResetAllSettings()
@@ -195,6 +198,7 @@ fun SettingsScreen(
                             onRefreshWeather = onRefreshWeather,
                             onRefreshApps = onRefreshApps,
                             onOpenDefaultLauncherSettings = onOpenDefaultLauncherSettings,
+                            onFreeMemory = onFreeMemory,
                             onResetAllSettings = {
                                 confirmReset = false
                                 onResetAllSettings()
@@ -287,6 +291,7 @@ private fun SettingsDetailPanel(
     onRefreshWeather: (String) -> Unit,
     onRefreshApps: () -> Unit,
     onOpenDefaultLauncherSettings: () -> Unit,
+    onFreeMemory: () -> Unit,
     onResetAllSettings: () -> Unit
 ) {
     val settings = uiState.settings
@@ -417,6 +422,16 @@ private fun SettingsDetailPanel(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("settings_default_launcher_button")
+                )
+
+                TvPillButton(
+                    text = "Освободить память (закрыть фоновые)",
+                    icon = Icons.Default.Memory,
+                    animationLevel = anim,
+                    onClick = onFreeMemory,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("settings_free_memory_button")
                 )
 
                 TvPillButton(

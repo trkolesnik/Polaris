@@ -3,7 +3,6 @@ package com.example.ui.components
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
-import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.runtime.rememberCoroutineScope
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState

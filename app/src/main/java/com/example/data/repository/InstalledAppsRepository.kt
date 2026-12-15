@@ -94,7 +94,12 @@ class InstalledAppsRepository(private val context: Context) {
                 packageManager.getApplicationBanner(packageName)
             }.getOrNull() ?: packageManager.getApplicationIcon(packageName)
 
-            val maxSize = if (capabilities.isLowRamDevice) 96 else 128
+            val isBanner = drawable.intrinsicWidth > drawable.intrinsicHeight * 1.3f
+            // Баннер растягивается на всю карточку, ему нужно больше пикселей, чем иконке
+            val maxSize = when {
+                isBanner -> if (capabilities.isLowRamDevice) 240 else 320
+                else -> if (capabilities.isLowRamDevice) 128 else 192
+            }
             val bitmap = drawableToBoundedBitmap(drawable, maxSize)
             val imageBitmap = bitmap.asImageBitmap()
             iconCache.put(packageName, imageBitmap)
@@ -104,34 +109,7 @@ class InstalledAppsRepository(private val context: Context) {
         }
     }
 
-    private val artCache = LruCache<String, ImageBitmap>(4)
-
-    // Крупная картинка для фона: TV-баннер приложения, а если его нет, то иконка
-    suspend fun getAppArt(packageName: String): ImageBitmap? = withContext(Dispatchers.IO) {
-        artCache.get(packageName)?.let { return@withContext it }
-        runCatching {
-            val drawable = packageManager.getApplicationBanner(packageName)
-                ?: packageManager.getApplicationIcon(packageName)
-            val maxSize = if (capabilities.isLowRamDevice) 320 else 512
-            val w = drawable.intrinsicWidth.takeIf { it > 0 } ?: maxSize
-            val h = drawable.intrinsicHeight.takeIf { it > 0 } ?: maxSize
-            val scale = maxSize.toFloat() / maxOf(w, h)
-            val bitmap = Bitmap.createBitmap(
-                (w * scale).toInt().coerceAtLeast(1),
-                (h * scale).toInt().coerceAtLeast(1),
-                Bitmap.Config.ARGB_8888
-            )
-            // Копия bounds, чтобы не менять drawable, который использует кто-то ещё
-            val oldBounds = drawable.copyBounds()
-            drawable.setBounds(0, 0, bitmap.width, bitmap.height)
-            drawable.draw(Canvas(bitmap))
-            drawable.bounds = oldBounds
-            bitmap.asImageBitmap().also { artCache.put(packageName, it) }
-        }.getOrNull()
-    }
-
     fun clearIconCache() {
-        artCache.evictAll()
         iconCache.evictAll()
     }
 

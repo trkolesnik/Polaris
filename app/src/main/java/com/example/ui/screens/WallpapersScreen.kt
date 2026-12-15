@@ -540,7 +540,6 @@ private fun BuiltInWallpaperCard(
                     shape = RoundedCornerShape(18.dp)
                 )
                 .onFocusChanged { isFocused = it.isFocused }
-                .focusable()
                 .clickable(onClick = onClick)
         ) {
             Image(

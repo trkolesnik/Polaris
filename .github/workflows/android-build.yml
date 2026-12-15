@@ -1,5 +1,4 @@
 name: Build Android TV Launcher APK
-# Launcher icons use PNG only to avoid duplicate Android resource names.
 
 on:
   push:

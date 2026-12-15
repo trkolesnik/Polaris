@@ -117,7 +117,7 @@ fun AppsScreen(
                         color = TextPrimary
                     )
                     Text(
-                        text = "Найдено: ${filteredApps.size} · Зажмите или нажмите Меню для параметров",
+                        text = "Найдено: ${filteredApps.size} · Удерживайте ОК 3 секунды для меню",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )

@@ -352,8 +352,9 @@ private fun AppCategoryRow(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary
+                style = if (title == "Избранные приложения") MaterialTheme.typography.titleMedium
+                else MaterialTheme.typography.titleLarge,
+                color = if (title == "Избранные приложения") TextSecondary else TextPrimary
             )
             Text(
                 text = apps.size.toString(),

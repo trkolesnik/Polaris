@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -157,8 +158,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun refreshInstalledApps() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingApps = true) }
+            appsRepo.clearIconCache()
             val apps = appsRepo.loadInstalledApps()
-            val settings = _uiState.value.settings
+            val settings = prefsRepo.settingsFlow.first()
             if (!settings.hasInitializedDefaults && apps.isNotEmpty()) {
                 val defaultFavorites = apps.take(5).map { it.packageName }
                 prefsRepo.setFavorites(defaultFavorites)
@@ -174,8 +176,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     suspend fun loadAppIcon(packageName: String): ImageBitmap? = appsRepo.getAppIcon(packageName)
-
-    suspend fun loadAppArt(packageName: String): ImageBitmap? = appsRepo.getAppArt(packageName)
 
     private fun startClockTicker() {
         viewModelScope.launch {

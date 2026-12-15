@@ -249,7 +249,6 @@ private fun SettingsCategoryCard(
                 shape = RoundedCornerShape(16.dp)
             )
             .onFocusChanged { isFocused = it.isFocused }
-            .focusable()
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp)
             .testTag("settings_cat_${section.name.lowercase()}")
@@ -670,7 +669,6 @@ private fun SettingsToggleRow(
                 shape = RoundedCornerShape(14.dp)
             )
             .onFocusChanged { isFocused = it.isFocused }
-            .focusable()
             .clickable { onToggle(!checked) }
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .testTag(testTag),

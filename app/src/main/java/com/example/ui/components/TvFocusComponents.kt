@@ -1,5 +1,10 @@
 package com.example.ui.components
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import androidx.compose.ui.input.key.nativeKeyEvent
+import androidx.compose.runtime.rememberCoroutineScope
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -297,6 +302,9 @@ private fun TopNavTabItem(
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
+    val holdScope = rememberCoroutineScope()
+    var holdJob by remember { mutableStateOf<Job?>(null) }
+    var okPressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = when {
             animationLevel == AnimationLevel.NONE -> 1f
@@ -319,7 +327,6 @@ private fun TopNavTabItem(
                 shape = RoundedCornerShape(10.dp)
             )
             .onFocusChanged { isFocused = it.isFocused }
-            .focusable()
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(color = Color.White),
@@ -394,7 +401,6 @@ fun TvPillButton(
                 shape = RoundedCornerShape(12.dp)
             )
             .onFocusChanged { isFocused = it.isFocused }
-            .focusable()
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(color = if (filledPrimary) Color.Black else Color.White),
@@ -480,9 +486,35 @@ fun TvAppTileCard(
                 .onFocusChanged { state ->
                     isFocused = state.isFocused
                     if (state.isFocused) onFocused()
+                    else {
+                        holdJob?.cancel()
+                        okPressed = false
+                    }
                 }
                 .onPreviewKeyEvent { keyEvent ->
-                    if (keyEvent.type == KeyEventType.KeyDown) {
+                    val isOk = keyEvent.key == Key.DirectionCenter ||
+                        keyEvent.key == Key.Enter || keyEvent.key == Key.NumPadEnter
+                    if (isOk) {
+                        // Короткое нажатие открывает, удержание 3 секунды вызывает меню
+                        if (keyEvent.type == KeyEventType.KeyDown) {
+                            if (keyEvent.nativeKeyEvent.repeatCount == 0) {
+                                okPressed = true
+                                holdJob?.cancel()
+                                holdJob = holdScope.launch {
+                                    delay(3000L)
+                                    okPressed = false
+                                    onOpenMenu()
+                                }
+                            }
+                        } else if (keyEvent.type == KeyEventType.KeyUp) {
+                            holdJob?.cancel()
+                            if (okPressed) {
+                                okPressed = false
+                                onLaunch()
+                            }
+                        }
+                        true
+                    } else if (keyEvent.type == KeyEventType.KeyDown) {
                         when {
                             isReorderMode && keyEvent.key == Key.DirectionLeft -> {
                                 onMoveLeft()
@@ -500,20 +532,27 @@ fun TvAppTileCard(
                         }
                     } else false
                 }
-                .focusable()
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = ripple(color = Color.White),
                     onClick = onLaunch
                 )
         ) {
-            if (iconBitmap != null) {
+            val image = iconBitmap
+            if (image != null && image.width > image.height * 1.3f) {
+                Image(
+                    bitmap = image,
+                    contentDescription = app.label,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else if (iconBitmap != null) {
                 Image(
                     bitmap = iconBitmap!!,
                     contentDescription = app.label,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
-                        .size(56.dp)
+                        .size(72.dp)
                         .align(Alignment.Center)
                         .clip(RoundedCornerShape(12.dp))
                 )
@@ -532,11 +571,11 @@ fun TvAppTileCard(
                 Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = "В избранном",
-                    tint = StarGold,
+                    tint = Color.White.copy(alpha = 0.5f),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(10.dp)
-                        .size(16.dp)
+                        .size(11.dp)
                 )
             }
 
@@ -588,37 +627,16 @@ fun TvAppTileCard(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = app.label,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = if (isFocused) FontWeight.SemiBold else FontWeight.Normal
-                ),
-                color = if (isFocused) TextPrimary else TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            // Touch/mouse friendly menu button for non-D-pad users
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onOpenMenu),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Опции ${app.label}",
-                    tint = TextSecondary.copy(alpha = 0.7f),
-                    modifier = Modifier.size(14.dp)
-                )
-            }
-        }
+        Text(
+            text = app.label,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = if (isFocused) FontWeight.SemiBold else FontWeight.Normal
+            ),
+            color = if (isFocused) TextPrimary else TextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -636,6 +654,7 @@ fun AppContextDialog(
     onOpenSystemInfo: () -> Unit
 ) {
     val firstFocus = remember { FocusRequester() }
+    var armed by remember { mutableStateOf(false) }
     LaunchedEffect(app.packageName) {
         runCatching { firstFocus.requestFocus() }
     }
@@ -648,6 +667,14 @@ fun AppContextDialog(
             modifier = Modifier
                 .widthIn(min = 320.dp, max = 440.dp)
                 .testTag("app_context_dialog")
+                .onPreviewKeyEvent { event ->
+                    val isOk = event.key == Key.DirectionCenter ||
+                        event.key == Key.Enter || event.key == Key.NumPadEnter
+                    if (isOk && event.type == KeyEventType.KeyDown &&
+                        event.nativeKeyEvent.repeatCount == 0
+                    ) armed = true
+                    isOk && !armed
+                }
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -752,7 +779,6 @@ private fun ContextActionRow(
                 shape = RoundedCornerShape(12.dp)
             )
             .onFocusChanged { isFocused = it.isFocused }
-            .focusable()
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {

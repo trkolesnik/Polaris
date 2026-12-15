@@ -1,6 +1,11 @@
 package com.example
 
 import android.content.BroadcastReceiver
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.app.role.RoleManager
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -39,12 +44,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.data.model.AnimationLevel
 import com.example.data.model.LauncherTab
 import com.example.ui.LauncherUiState
 import com.example.ui.LauncherViewModel
 import com.example.ui.components.AppContextDialog
-import com.example.ui.components.FocusedAppBackdrop
 import com.example.ui.components.LauncherTopBar
 import com.example.ui.components.WallpaperBackdrop
 import com.example.ui.screens.AppsScreen
@@ -118,13 +121,33 @@ fun PolarisTvApp(
     uiState: LauncherUiState,
     viewModel: LauncherViewModel
 ) {
-    val shouldHandleBack = uiState.activeTab != LauncherTab.HOME ||
-        uiState.isReorderMode ||
-        uiState.contextMenuApp != null ||
-        uiState.wallpaperDraft.isPreviewActive
-
-    BackHandler(enabled = shouldHandleBack) {
+    BackHandler {
         viewModel.handleBackPressed()
+    }
+
+    val context = LocalContext.current
+    val homeRoleRequest = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != Activity.RESULT_OK) viewModel.openDefaultLauncherSettings()
+    }
+    val requestDefaultLauncher: () -> Unit = {
+        val roleManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            context.getSystemService(RoleManager::class.java)
+        } else null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && roleManager != null &&
+            roleManager.isRoleAvailable(RoleManager.ROLE_HOME)
+        ) {
+            if (roleManager.isRoleHeld(RoleManager.ROLE_HOME)) {
+                viewModel.showStatus("Уже назначен лаунчером по умолчанию")
+            } else {
+                runCatching {
+                    homeRoleRequest.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                }.onFailure { viewModel.openDefaultLauncherSettings() }
+            }
+        } else {
+            viewModel.openDefaultLauncherSettings()
+        }
     }
 
     LaunchedEffect(uiState.statusMessage) {
@@ -182,16 +205,6 @@ fun PolarisTvApp(
                     supportsHardwareBlur = uiState.deviceCapabilities.supportsHardwareBlur,
                     isLowRam = uiState.deviceCapabilities.isLowRamDevice
                 )
-
-                if (uiState.activeTab == LauncherTab.HOME) {
-                    uiState.focusedApp?.let { app ->
-                        FocusedAppBackdrop(
-                            packageName = app.packageName,
-                            loadArt = viewModel::loadAppArt,
-                            animate = uiState.settings.animationLevel != AnimationLevel.NONE
-                        )
-                    }
-                }
 
                 BoxWithConstraints(
                     modifier = Modifier
@@ -265,7 +278,7 @@ fun PolarisTvApp(
                                     onUpdateClockAndWeather = viewModel::updateClockAndWeather,
                                     onRefreshWeather = viewModel::refreshWeather,
                                     onRefreshApps = viewModel::refreshInstalledApps,
-                                    onOpenDefaultLauncherSettings = viewModel::openDefaultLauncherSettings,
+                                    onOpenDefaultLauncherSettings = requestDefaultLauncher,
                                     onResetAllSettings = viewModel::resetAllSettings
                                 )
                             }

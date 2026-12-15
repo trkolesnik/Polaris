@@ -303,13 +303,7 @@ private fun TopNavTabItem(
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
-<<<<<<< HEAD
-=======
-    val holdScope = rememberCoroutineScope()
-    var holdJob by remember { mutableStateOf<Job?>(null) }
-    var okPressed by remember { mutableStateOf(false) }
-    var holdFired by remember { mutableStateOf(false) }
->>>>>>> 1471a39 (Update Polaris to v6)
+
     val scale by animateFloatAsState(
         targetValue = when {
             animationLevel == AnimationLevel.NONE -> 1f
@@ -452,6 +446,7 @@ fun TvAppTileCard(
     val holdScope = rememberCoroutineScope()
     var holdJob by remember { mutableStateOf<Job?>(null) }
     var okPressed by remember { mutableStateOf(false) }
+    var holdFired by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = when {
             animationLevel == AnimationLevel.NONE -> 1f
@@ -506,12 +501,8 @@ fun TvAppTileCard(
                     if (isOk) {
                         // Короткое нажатие открывает, удержание 3 секунды вызывает меню
                         if (keyEvent.type == KeyEventType.KeyDown) {
-<<<<<<< HEAD
-                            if (!okPressed) {
-=======
                             // Часть пультов шлёт повторы как новые нажатия, поэтому смотрим на флаги
                             if (!okPressed && !holdFired) {
->>>>>>> 1471a39 (Update Polaris to v6)
                                 okPressed = true
                                 holdJob?.cancel()
                                 holdJob = holdScope.launch {
@@ -688,11 +679,6 @@ fun AppContextDialog(
                 .onPreviewKeyEvent { event ->
                     val isOk = event.key == Key.DirectionCenter ||
                         event.key == Key.Enter || event.key == Key.NumPadEnter
-<<<<<<< HEAD
-                    if (isOk && event.type == KeyEventType.KeyDown &&
-                        !armed
-                    ) armed = true
-=======
                     if (isOk) {
                         val now = android.os.SystemClock.uptimeMillis()
                         // Зажатая кнопка шлёт события каждые ~50–100 мс; новое нажатие после паузы
@@ -701,7 +687,6 @@ fun AppContextDialog(
                         ) armed = true
                         lastOkEvent = now
                     }
->>>>>>> 1471a39 (Update Polaris to v6)
                     isOk && !armed
                 }
         ) {
